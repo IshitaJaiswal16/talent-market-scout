@@ -1,0 +1,11 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.vscode/
+# Never commit the assessment document
+Joveo*.pdf
+*Assessment*.pdf
