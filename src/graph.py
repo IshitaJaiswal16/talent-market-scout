@@ -1,8 +1,9 @@
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
-from src.nodes import (check_clarity, clarify, fetch_postings, intake,
-                       plan_search, route_after_clarity)
+from src.nodes import (analyse_batch, broaden_search, check_clarity, clarify, compute_stats_node,
+                       dispatch, fan_out, fetch_postings, filter_relevant_postings, intake,
+                       plan_search, route_after_clarity, route_after_filter)
 from src.state import AgentState
 
 
@@ -13,6 +14,11 @@ def build_graph(checkpointer=None):
     g.add_node("clarify", clarify)
     g.add_node("plan_search", plan_search)
     g.add_node("fetch_postings", fetch_postings)
+    g.add_node("filter_relevant", filter_relevant_postings)
+    g.add_node("broaden_search", broaden_search)
+    g.add_node("dispatch", dispatch)
+    g.add_node("analyse_batch", analyse_batch)
+    g.add_node("compute_stats", compute_stats_node)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "check_clarity")
@@ -20,7 +26,13 @@ def build_graph(checkpointer=None):
                             {"clarify": "clarify", "plan_search": "plan_search"})
     g.add_edge("clarify", "check_clarity")      # re-check: a vague answer can trigger one more round
     g.add_edge("plan_search", "fetch_postings")
-    g.add_edge("fetch_postings", END)           # Phase 2 replaces this with check_enough -> analysis -> brief
+    g.add_edge("fetch_postings", "filter_relevant")
+    g.add_conditional_edges("filter_relevant", route_after_filter,
+                            {"broaden_search": "broaden_search", "analyse": "dispatch"})
+    g.add_conditional_edges("dispatch", fan_out, ["analyse_batch", "compute_stats"])
+    g.add_edge("analyse_batch", "compute_stats")  # waits for ALL parallel batches
+    g.add_edge("compute_stats", END)  # next batch: write_brief goes here
+    g.add_edge("broaden_search", "fetch_postings")
 
     # interrupt() REQUIRES a checkpointer: the pause is persisted state, resumed by thread_id.
     return g.compile(checkpointer=checkpointer or MemorySaver())

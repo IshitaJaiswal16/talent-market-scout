@@ -1,17 +1,20 @@
-"""Offline test of pause/resume + routing using a fake LLM and fake Adzuna. No API keys needed."""
+"""Offline tests: fake LLM + fake Adzuna. No API keys or network needed."""
+import json
 import uuid
 from langchain_core.messages import AIMessage
 from langgraph.types import Command
 
-from src import nodes, tools
+from src import llm_utils, nodes, tools
 from src.graph import build_graph
-from src.schemas import ClarityCheck, SearchPlan
+from src.schemas import BatchExtraction, ClarityCheck, PostingExtraction, SearchPlan
 
 
 class FakeStructured:
     def __init__(self, schema): self.schema = schema
     def invoke(self, msgs):
         text = msgs[-1].content
+        if self.schema is BatchExtraction:
+            return BatchExtraction(items=[PostingExtraction(id=p["id"], skills=["Python", "python3"]) for p in json.loads(text)])
         if self.schema is ClarityCheck:
             vague = '"role": "Engineer"' in text and '"answer"' not in text
             return ClarityCheck(is_clear=not vague, questions=["Which engineering discipline?", "Whole state or a city?"] if vague else [])
@@ -38,7 +41,10 @@ def fake_get(url, params, **kw):
 
 def setup(monkeypatch):
     monkeypatch.setattr(nodes, "get_llm", lambda *a, **k: FakeLLM())
+    monkeypatch.setattr(llm_utils, "get_llm", lambda *a, **k: FakeLLM())
+    monkeypatch.setattr(llm_utils, "get_fallback_llm", lambda *a, **k: None)
     monkeypatch.setattr(tools, "_get", fake_get)
+    monkeypatch.setenv("ADZUNA_USE_CACHE", "0")
     monkeypatch.setenv("ADZUNA_APP_ID", "x"); monkeypatch.setenv("ADZUNA_APP_KEY", "y")
 
 

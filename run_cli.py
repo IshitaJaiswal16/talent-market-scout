@@ -8,6 +8,8 @@ from langgraph.types import Command
 
 from src.graph import build_graph
 
+import json
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -19,7 +21,7 @@ def main():
     a = ap.parse_args()
 
     graph = build_graph()
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}, "max_concurrency": 4}
     request = {k: v for k, v in vars(a).items() if v}
 
     result = graph.invoke({"request": request}, config)
@@ -30,7 +32,9 @@ def main():
         result = graph.invoke(Command(resume=answers), config)   # same thread_id -> resumes
 
     postings = result.get("postings", [])
+    print(f"{len(result.get('relevant_postings', []))} relevant after filtering, retries used: {result.get('retry_count')}")
     print(f"\n{len(postings)} unique postings.")
+    print(json.dumps(result.get("stats"), indent=2, default=str))
     for n in result.get("run_notes", []):
         print(" -", n)
     for p in postings[:5]:
