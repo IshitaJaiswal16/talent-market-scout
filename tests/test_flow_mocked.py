@@ -48,6 +48,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(llm_utils, "get_fallback_llm", lambda *a, **k: None)
     monkeypatch.setattr(tools, "_get", fake_get)
     monkeypatch.setenv("ADZUNA_USE_CACHE", "0")
+    monkeypatch.setenv("LLM_RETRY_BACKOFF", "0")
     monkeypatch.setenv("ADZUNA_APP_ID", "x"); monkeypatch.setenv("ADZUNA_APP_KEY", "y")
 
 

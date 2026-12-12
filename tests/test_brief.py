@@ -1,6 +1,8 @@
 import uuid
 from src import llm_utils, tools
-from src.brief import build_insights, fmt_money, salary_band, ungrounded_numbers
+from src.brief import (build_insights, fmt_money, leaked_field_names, outlook_signals, salary_band,
+                       skill_label, ungrounded_numbers)
+from src.stats import count_skills
 from src.graph import build_graph
 from src.render import render_markdown
 from src.schemas import BriefDraft
@@ -48,7 +50,7 @@ def test_full_run_produces_brief_and_markdown(monkeypatch):
     g, cfg = build_graph(), {"configurable": {"thread_id": str(uuid.uuid4())}}
     r = g.invoke({"request": {"role": "Software Engineer", "location": "Texas"}}, cfg)
     b = r["brief"]
-    assert b["hiring_outlook"] == "Competitive" and b["recommendations"]["top_skills"] == ["python"]
+    assert b["hiring_outlook"] == "Competitive" and b["recommendations"]["top_skills"] == ["Python"]
     assert {i["category"] for i in b["insights"]} >= {"demand", "compensation", "skills"}
     assert all(i["confidence"] in ("High", "Medium", "Low") for i in b["insights"])
     md = render_markdown(b)
@@ -73,4 +75,34 @@ def test_llm_inventing_numbers_triggers_fallback(monkeypatch):
     r = g.invoke({"request": {"role": "Software Engineer", "location": "Texas"}}, cfg)
     assert r["brief"]["hiring_outlook"] == "Competitive"            # fallback, not the invented "Hard to fill"
     assert "999" not in r["brief"]["summary"]
-    assert any("not found in the evidence" in n for n in r["brief"]["run_notes"])
+    assert any("failed validation" in n for n in r["brief"]["run_notes"])
+
+def test_skill_display_comes_from_the_data_not_a_dictionary():
+    rows = [["Power BI", "SQL"], ["power bi"], ["Power BI", "AI/ML"], ["sql"]]
+    out = {r["skill"]: skill_label(r) for r in count_skills(rows)}
+    assert out == {"power bi": "Power BI", "sql": "SQL", "ai/ml": "AI/ML"}   # most common original spelling wins
+
+
+def test_known_seniority_signal():
+    sig = outlook_signals(_stats(), {"distinct": 60, "top5_share": 14.7})
+    assert sig["postings_with_known_seniority"] == 26      # 22 senior + 4 mid; the 42 unspecified are not counted
+
+def test_seniority_signal_withheld_when_most_postings_do_not_state_it():
+    emp = {"distinct": 60, "top5_share": 14.7}
+    st = _stats(n=68)
+    st["seniority"] = {"senior": 27, "unspecified": 38, "mid": 3}          # 30 of 68 known (< half)
+    assert outlook_signals(st, emp)["senior_or_lead_pct_of_known_seniority"] is None
+    st["seniority"] = {"senior": 30, "unspecified": 30, "mid": 8}          # 38 of 68 known (>= half)
+    assert outlook_signals(st, emp)["senior_or_lead_pct_of_known_seniority"] == 78.9
+
+
+def test_seniority_confidence_capped_when_coverage_under_half():
+    st = _stats(n=68)
+    st["seniority"] = {"senior": 27, "unspecified": 38, "mid": 3}          # 30 known, 90% consistent
+    ins = {i.category: i for i in build_insights(st, "Bangalore", 30, {"distinct": 60, "top5_share": 14.7})}
+    assert ins["seniority"].confidence == "Medium"
+
+
+def test_leaked_field_names_detected():
+    assert leaked_field_names("senior_or_lead_pct_of_known_seniority at 90.0%") == ["senior_or_lead_pct_of_known_seniority"]
+    assert leaked_field_names("Demand is broad across 59 employers.") == []

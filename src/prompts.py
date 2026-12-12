@@ -52,6 +52,10 @@ You receive FACTS as JSON. Rules:
   Favourable: talent likely plentiful relative to demand: common, widely held skills, entry or mid levels common,
     modest or steady volume, nothing signals premium pay.
   Competitive: many employers chasing the same profile: steady or high volume, fresh postings; pay and ad quality matter.
-  Hard to fill: scarce or specialised skills, senior-heavy mix, few employers dominating a narrow profile, or premium pay.
-  The facts contain no supply-side data, so the outlook is an informed proxy: say so in the reason when evidence is thin.
+  Hard to fill: needs at least TWO supporting signals from: scarce or specialised skills, a senior-heavy mix,
+    few employers dominating a narrow profile, premium pay. A single signal is not enough.
+- A signal that is null is unreliable or unavailable: ignore it completely.
+- Write plain English for a client: never mention field names or underscores.
+- Many distinct employers with a low top_5_employers_share_pct means broad demand across employers (leans Competitive).
+- The facts contain no supply-side data, so the outlook is an informed proxy. If evidence is thin or partial, say so in the reason.
 - outlook_reason: ONE sentence, max 30 words, citing signals from the facts."""

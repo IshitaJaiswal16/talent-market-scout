@@ -8,6 +8,10 @@ from src.stats import confidence_tag
 MIN_BAND_N = 3          # fewer disclosed salaries than this -> no band recommended
 DIRECTIONAL_BELOW = 10  # fewer than this -> band is labelled directional
 
+def skill_label(row: dict) -> str:
+    """Display name = the spelling the postings used (set in stats.count_skills); falls back to the key."""
+    return row.get("display") or row["skill"]
+
 
 def fmt_money(v, currency: str) -> str:
     if v is None:
@@ -57,8 +61,8 @@ def build_insights(stats: dict, location: str, days: int, emp: dict) -> list[Ins
     sk = stats["skills"]
     if sk and na:
         top = sk[0]
-        rest = ", ".join(f"{s['skill']} ({s['postings']})" for s in sk[1:4])
-        text = (f"{top['skill']} is the most requested skill, named in {top['postings']} of {na} analysed postings "
+        rest = ", ".join(f"{skill_label(s)} ({s['postings']})" for s in sk[1:4])
+        text = (f"{skill_label(top)} is the most requested skill, named in {top['postings']} of {na} analysed postings "
                 f"({top['share'] * 100:.1f}%)" + (f"; next: {rest}" if rest else "") + ".")
         out.append(Insight(text=text, confidence=confidence_tag(top["postings"], top["share"]),
                            n_postings=top["postings"], category="skills"))
@@ -70,9 +74,12 @@ def build_insights(stats: dict, location: str, days: int, emp: dict) -> list[Ins
     kn = sum(known.values())
     if kn:
         parts = ", ".join(f"{k} {v}" for k, v in sorted(known.items(), key=lambda kv: -kv[1]))
+        conf = confidence_tag(kn, max(known.values()) / kn)
+        if conf == "High" and 2 * kn < na:
+            conf = "Medium"     # covers under half of the postings: not safe to share without a caveat
         out.append(Insight(
             text=f"Seniority could be inferred for {kn} of {na} postings: {parts}.",
-            confidence=confidence_tag(kn, max(known.values()) / kn), n_postings=kn, category="seniority"))
+            confidence=conf, n_postings=kn, category="seniority"))
 
     stated = {k: v for k, v in stats["remote"].items() if k != "unspecified"}
     if na:
@@ -103,7 +110,11 @@ def outlook_signals(stats: dict, emp: dict) -> dict:
         "pct_posted_last_7_days": stats["recency"]["pct_last_7_days"],
         "distinct_employers": emp["distinct"],
         "top_5_employers_share_pct": emp["top5_share"],
-        "senior_or_lead_pct_of_known_seniority": round(100 * senior / kn, 1) if kn else None,
+        "postings_with_known_seniority": kn,
+        # Withheld (None) unless seniority is known for at least half the postings: postings that state
+        # seniority skew senior, so a smaller sample is biased and the model must not be able to lean on it.
+        "senior_or_lead_pct_of_known_seniority":
+            round(100 * senior / kn, 1) if kn and 2 * kn >= stats["n_relevant"] else None,
         "pct_postings_disclosing_pay": stats["salary"]["pct_disclosed"],
     }
 
@@ -126,3 +137,7 @@ def fallback_draft(insights: list[Insight], role: str, titles: list[str], skills
         hiring_outlook="Competitive",
         outlook_reason="Automated narrative unavailable; defaulting to the middle category, so treat the outlook as unconfirmed.",
     )
+
+def leaked_field_names(text: str) -> list[str]:
+    """Raw snake_case field names (e.g. 'top_5_employers_share_pct') must never reach client-facing text."""
+    return sorted(set(re.findall(r"\b[a-z]+(?:_[a-z0-9]+)+\b", text or "")))

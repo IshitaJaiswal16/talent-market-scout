@@ -34,15 +34,24 @@ def normalise_skill(raw: str) -> str:
     return SKILL_ALIASES.get(s, s)
 
 
-def count_skills(skills_per_posting: list[list[str]], top_n: int = 15) -> list[dict]:
-    """Each skill counted ONCE per posting, after alias merging."""
+def count_skills(skills_per_posting, top_n=15):
+    """Each skill counted ONCE per posting, after alias merging. `display` = the spelling most postings used."""
     n = len(skills_per_posting)
     if n == 0:
         return []
-    counter = Counter()
+    counter, forms = Counter(), {}
     for skills in skills_per_posting:
-        counter.update({k for k in (normalise_skill(s) for s in skills if s and s.strip()) if k})
-    return [{"skill": k, "postings": v, "share": round(v / n, 3)} for k, v in counter.most_common(top_n)]
+        seen = {}
+        for raw in skills:
+            if raw and raw.strip():
+                k = normalise_skill(raw)
+                if k:
+                    seen.setdefault(k, raw.strip())
+        counter.update(seen.keys())
+        for k, raw in seen.items():
+            forms.setdefault(k, Counter())[raw] += 1
+    return [{"skill": k, "display": forms[k].most_common(1)[0][0], "postings": v, "share": round(v / n, 3)}
+            for k, v in counter.most_common(top_n)]
 
 
 # ---------- salary ----------

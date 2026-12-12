@@ -8,8 +8,8 @@ from math import ceil
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Send, interrupt
 
-from src.brief import (build_insights, employer_info, fallback_draft, outlook_signals, salary_band,
-                       ungrounded_numbers)
+from src.brief import (build_insights, employer_info, fallback_draft, leaked_field_names, outlook_signals,
+                       salary_band, skill_label, ungrounded_numbers)
 from src.config import get_llm
 from src.llm_utils import structured_invoke
 from src.prompts import BRIEF_SYSTEM, CLARITY_SYSTEM, EXTRACT_SYSTEM, FETCH_SYSTEM, PLAN_SYSTEM
@@ -269,26 +269,31 @@ def write_brief(state):
     insights = build_insights(stats, location, plan.get("max_days_old", 30), emp)
     band, signals = salary_band(stats), outlook_signals(stats, emp)
     titles = plan.get("titles", [])
+    labels = {r["skill"]: skill_label(r) for r in stats["skills"]}
     facts = {"role": role, "location": location, "search_titles": titles, "currency": stats["currency"],
              "insights": [i.text for i in insights], "recommended_salary_band": band,
-             "skills_available": [s["skill"] for s in stats["skills"]], "signals": signals}
+             "skills_available": list(labels.values()), "signals": signals}
     allowed = " ".join(facts["insights"]) + " " + band + " " + " ".join(str(v) for v in signals.values()) \
         + f" {plan.get('max_days_old', 30)} " + " ".join(titles)
-
-    notes, draft, feedback = [], None, ""
+    notes, draft, feedback, problems = [], None, "", []
     for _ in range(2):
         try:
             d = structured_invoke(BriefDraft, [SystemMessage(BRIEF_SYSTEM), HumanMessage(json.dumps(facts) + feedback)])
         except Exception as e:
             notes.append(f"Brief narrative: LLM failed ({e}); deterministic fallback used.")
             break
-        bad = ungrounded_numbers(d.summary + " " + d.outlook_reason, allowed)
-        if not bad:
+        text = d.summary + " " + d.outlook_reason
+        bad, leaks = ungrounded_numbers(text, allowed), leaked_field_names(text)
+        if not bad and not leaks:
             draft = d
             break
-        feedback = f"\nYour previous answer used numbers that are not in the facts: {bad}. Rewrite using ONLY numbers from the facts."
+        problems = ([f"numbers not in the evidence {bad}"] if bad else []) + \
+                   ([f"raw field names {leaks}"] if leaks else [])
+        feedback = ("\nYour previous answer had problems: " + "; ".join(problems) +
+                    ". Rewrite in plain English using ONLY numbers from the facts.")
     else:
-        notes.append(f"Brief narrative: LLM wrote numbers not found in the evidence ({bad}); deterministic fallback used.")
+        notes.append(f"Brief narrative: LLM output failed validation ({'; '.join(problems)}); deterministic fallback used.")
+
     if draft is None:
         draft = fallback_draft(insights, role, titles, stats["skills"])
 
@@ -310,7 +315,7 @@ def write_brief(state):
     brief = MarketBrief(
         role=role, location=location, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         summary=draft.summary.strip(), insights=insights,
-        recommendations=Recommendations(job_title=title, salary_band=band, top_skills=skills),
+        recommendations=Recommendations(job_title=title, salary_band=band, top_skills=[labels[x] for x in skills]),
         hiring_outlook=draft.hiring_outlook, outlook_reason=draft.outlook_reason.strip(), run_notes=run_notes,
         evidence={"stats": stats, "sample_postings": [
             {"title": p["title"], "company": p["company"], "url": p.get("url")} for p in rel[:5]]})

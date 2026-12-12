@@ -43,7 +43,7 @@ def test_large_run_batches_and_computes_stats(monkeypatch):
     s = r["stats"]
     assert r["retry_count"] == 0 and s["n_relevant"] == 120 and s["n_analysed"] == 120
     assert len(r["extractions"]) == 120                       # 3 parallel batches merged by the reducer
-    assert s["skills"][0] == {"skill": "python", "postings": 120, "share": 1.0}   # Python+python3 counted once
+    assert s["skills"][0] == {"skill": "python", "display": "Python", "postings": 120, "share": 1.0}
     assert s["salary"]["n_disclosed"] == 60 and s["salary"]["pct_disclosed"] == 50.0
     assert s["salary"]["median"] == 110000 and s["currency"] == "USD"
 
