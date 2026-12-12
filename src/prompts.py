@@ -26,4 +26,32 @@ FETCH_SYSTEM = """You fetch job postings by calling the `search_jobs` tool.
 Follow the search plan exactly:
 - Make one call per title variant, using the plan's location, country and max_days_old.
 - Each page returns up to 50 postings. If target_postings > 50, request additional pages (page=2, 3, ...) for the most specific title.
+- If the plan's location is empty, pass where="" (country-wide).
+- Make at most 3 calls in total.
 - Make all calls now in a single step. Do not answer in prose."""
+
+EXTRACT_SYSTEM = """You extract structured facts from job postings.
+Input: a JSON list of postings, each {id, title, text}. Return exactly ONE item per posting, copying its id.
+- skills: concrete skills, tools, languages, platforms or certifications explicitly named in the text
+  (e.g. SQL, Power BI, Excel, Python, Tableau, AWS). Max 12. Use the common name.
+  Exclude soft skills (communication), generic words (data, analysis, experience) and benefits. If none, [].
+- remote: remote / hybrid / onsite ONLY if the text says so, otherwise unspecified.
+- seniority: infer from title and text; unspecified if unclear.
+- stated_salary_*: ONLY if the text writes a numeric pay figure for this job. Copy the numbers as written
+  (convert "50k" to 50000). NEVER estimate or use outside knowledge. Otherwise leave null.
+Do not use knowledge about the employer."""
+
+BRIEF_SYSTEM = """You write the narrative parts of a talent market brief that a customer success manager hands to a client.
+You receive FACTS as JSON. Rules:
+- Use ONLY numbers that appear in the facts, copied exactly (e.g. "INR 14.5 lakh"). Never compute, estimate or round new numbers.
+  If a number is not in the facts, do not write it.
+- summary: 2-3 sentences on the market for this role and location. Be honest about thin or partial evidence.
+- recommended_job_title: the single best title to advertise, based on the request and the titles in the facts.
+- top_skills: 3-5 skills chosen ONLY from skills_available, most important first.
+- hiring_outlook: exactly one of Favourable / Competitive / Hard to fill, judged from the signals with these criteria:
+  Favourable: talent likely plentiful relative to demand: common, widely held skills, entry or mid levels common,
+    modest or steady volume, nothing signals premium pay.
+  Competitive: many employers chasing the same profile: steady or high volume, fresh postings; pay and ad quality matter.
+  Hard to fill: scarce or specialised skills, senior-heavy mix, few employers dominating a narrow profile, or premium pay.
+  The facts contain no supply-side data, so the outlook is an informed proxy: say so in the reason when evidence is thin.
+- outlook_reason: ONE sentence, max 30 words, citing signals from the facts."""

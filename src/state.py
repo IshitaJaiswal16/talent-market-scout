@@ -19,5 +19,9 @@ class AgentState(TypedDict, total=False):
     pending_questions: list[str]                             # 1-3 questions shown to the user during the pause
     search_plan: dict                                        # SearchPlan (titles, location, country, days, target)
     postings: list[dict]                                     # deduped, normalised postings
+    relevant_postings: list[dict]                            # postings that pass the title relevance filter
+    extractions: Annotated[list[dict], operator.add]         # per-posting LLM extractions; reducer merges parallel Send batches
+    stats: dict                                              # computed demand / pay / skills numbers (pure Python)
+    brief: dict                                              # final MarketBrief (model_dump)
     retry_count: int                                         # broaden attempts used (max 2) - Phase 2
     run_notes: Annotated[list[str], operator.add]            # assumptions, warnings, failures; surfaces in the brief

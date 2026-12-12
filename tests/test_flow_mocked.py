@@ -6,7 +6,7 @@ from langgraph.types import Command
 
 from src import llm_utils, nodes, tools
 from src.graph import build_graph
-from src.schemas import BatchExtraction, ClarityCheck, PostingExtraction, SearchPlan
+from src.schemas import BatchExtraction, BriefDraft, ClarityCheck, PostingExtraction, SearchPlan
 
 
 class FakeStructured:
@@ -15,6 +15,9 @@ class FakeStructured:
         text = msgs[-1].content
         if self.schema is BatchExtraction:
             return BatchExtraction(items=[PostingExtraction(id=p["id"], skills=["Python", "python3"]) for p in json.loads(text)])
+        if self.schema is BriefDraft:
+            return BriefDraft(summary="Fake summary.", recommended_job_title="Software Engineer", top_skills=["python"],
+                              hiring_outlook="Competitive", outlook_reason="Fake reason.")
         if self.schema is ClarityCheck:
             vague = '"role": "Engineer"' in text and '"answer"' not in text
             return ClarityCheck(is_clear=not vague, questions=["Which engineering discipline?", "Whole state or a city?"] if vague else [])

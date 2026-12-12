@@ -9,3 +9,4 @@ __pycache__/
 # Never commit the assessment document
 Joveo*.pdf
 *Assessment*.pdf
+.cache/

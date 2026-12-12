@@ -8,6 +8,17 @@ import os
 import time
 import httpx
 from langchain_core.tools import tool
+import hashlib
+import json
+import pathlib
+
+CACHE_DIR = pathlib.Path(".cache/adzuna")
+
+
+def _cache_file(url: str, params: dict) -> pathlib.Path:
+    safe = {k: v for k, v in params.items() if k not in ("app_id", "app_key")}
+    h = hashlib.md5(json.dumps([url, safe], sort_keys=True).encode()).hexdigest()
+    return CACHE_DIR / f"{h}.json"
 
 BASE_URL = "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
 
@@ -76,12 +87,22 @@ def search_jobs(
         "app_id": app_id,
         "app_key": app_key,
         "what": what,
-        "where": where,
         "max_days_old": max_days_old,
         "results_per_page": min(results_per_page, 50),
         "content-type": "application/json",
     }
-    data, err = _get(BASE_URL.format(country=country, page=page), params)
+    if where:
+        params["where"] = where
+    url = BASE_URL.format(country=country, page=page)
+    use_cache = os.getenv("ADZUNA_USE_CACHE", "1") == "1"
+    cache_file = _cache_file(url, params)
+    if use_cache and cache_file.exists():
+        data, err = json.loads(cache_file.read_text(encoding="utf-8")), None
+    else:
+        data, err = _get(url, params)
+        if use_cache and data is not None:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(json.dumps(data), encoding="utf-8")
     if err:
         return f"ERROR fetching '{what}' in '{where}' page {page}: {err}", []
 
