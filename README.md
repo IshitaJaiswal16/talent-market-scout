@@ -66,10 +66,8 @@ Adzuna responses are cached in `.cache/adzuna/` to save API quota (set `ADZUNA_U
 `samples/run1_clear/` ("Data Analyst, Bangalore", no questions) and `samples/run2_ambiguous/` ("Engineer, Texas", questions asked and answered).
 
 ## Known limitations
-- Adzuna's free tier is small, India pay data is sparse (about 10% of postings disclose pay), and descriptions may be truncated, so skill counts are lower bounds.
-- Hiring outlook is a proxy from posting patterns; there is no candidate-supply data.
-- The relevance filter is a crude title-token match. Seniority and work mode are only known when a posting states them.
-- No currency conversion: figures are in the country's local currency.
-- Edge cases (more than 200 postings, rate limits, malformed output, vague answers) are covered by offline mocked tests, not live runs.
-- Checkpointer is in-memory: restarting the app loses paused runs. Not deployed.
-- LLM summary wording can vary slightly between runs; numbers and confidence tags do not.
+- Data is thin: Adzuna's free tier is small, only about 10% of India postings disclose pay, and descriptions may be truncated, so skill counts are lower bounds. Confidence tags and run notes say so.
+- Hiring outlook is a proxy from posting patterns; there is no candidate-supply data. "Hard to fill" requires two code-verified scarcity signals, otherwise the agent says "Competitive".
+- Relevance is a crude title-token match, and seniority and work mode are only known when a posting states them.
+- Skill extraction and summary wording come from an LLM and can vary slightly between runs. Salary and count statistics are computed in code.
+- Edge cases (200+ postings, rate limits, malformed output) are covered by offline mocked tests, not live at scale.
