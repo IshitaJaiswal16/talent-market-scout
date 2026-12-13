@@ -77,9 +77,10 @@ def build_insights(stats: dict, location: str, days: int, emp: dict) -> list[Ins
         conf = confidence_tag(kn, max(known.values()) / kn)
         if conf == "High" and 2 * kn < na:
             conf = "Medium"     # covers under half of the postings: not safe to share without a caveat
-        out.append(Insight(
-            text=f"Seniority could be inferred for {kn} of {na} postings: {parts}.",
-            confidence=conf, n_postings=kn, category="seniority"))
+        text = f"Seniority could be inferred for {kn} of {na} postings: {parts}."
+        if 2 * kn < na:
+            text += " Under half of postings state seniority, so treat this as indicative only."
+        out.append(Insight(text=text, confidence=conf, n_postings=kn, category="seniority"))
 
     stated = {k: v for k, v in stats["remote"].items() if k != "unspecified"}
     if na:

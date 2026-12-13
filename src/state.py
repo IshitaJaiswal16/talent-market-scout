@@ -23,5 +23,6 @@ class AgentState(TypedDict, total=False):
     extractions: Annotated[list[dict], operator.add]         # per-posting LLM extractions; reducer merges parallel Send batches
     stats: dict                                              # computed demand / pay / skills numbers (pure Python)
     brief: dict                                              # final MarketBrief (model_dump)
+    review_plan: bool                                        # UI flag: pause so the user can approve/edit the search plan
     retry_count: int                                         # broaden attempts used (max 2) - Phase 2
     run_notes: Annotated[list[str], operator.add]            # assumptions, warnings, failures; surfaces in the brief

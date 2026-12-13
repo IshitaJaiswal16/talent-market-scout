@@ -91,6 +91,25 @@ def plan_search(state):
     }
 
 
+def route_after_plan(state) -> str:
+    """Conditional edge #3 (optional pause): review the plan only if the user asked to."""
+    return "approve_plan" if state.get("review_plan") else "fetch_postings"
+
+
+def approve_plan(state):
+    """Second human-in-the-loop pause. Resume value: {"plan": {...possibly edited fields...}}.
+    Code before interrupt() stays side-effect free because this node re-runs from the top on resume."""
+    plan = state["search_plan"]
+    decision = interrupt({"plan": plan})
+    edited = decision.get("plan") if isinstance(decision, dict) else None
+    if edited and edited != plan:
+        try:
+            new_plan = SearchPlan(**{**plan, **edited}).model_dump()    # validate the user's edits
+        except Exception as e:
+            return {"run_notes": [f"Edited search plan was invalid ({e.__class__.__name__}); original plan kept."]}
+        return {"search_plan": new_plan, "run_notes": [f"User edited the search plan: {edited}"]}
+    return {"run_notes": ["User approved the search plan as proposed."]}
+
 def _dedupe(postings: list[dict]) -> list[dict]:
     """Dedupe by id, then by normalised (title, company, location) - same job reposted on several boards."""
     seen_ids, seen_keys, out = set(), set(), []
