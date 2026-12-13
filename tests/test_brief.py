@@ -1,7 +1,7 @@
 import uuid
 from src import llm_utils, tools
-from src.brief import (build_insights, fmt_money, leaked_field_names, outlook_signals, salary_band,
-                       skill_label, ungrounded_numbers)
+from src.brief import (build_insights, fmt_money, guard_outlook, hard_to_fill_support, leaked_field_names,
+                       outlook_signals, salary_band, skill_label, ungrounded_numbers)
 from src.stats import count_skills
 from src.graph import build_graph
 from src.render import render_markdown
@@ -106,3 +106,45 @@ def test_seniority_confidence_capped_when_coverage_under_half():
 def test_leaked_field_names_detected():
     assert leaked_field_names("senior_or_lead_pct_of_known_seniority at 90.0%") == ["senior_or_lead_pct_of_known_seniority"]
     assert leaked_field_names("Demand is broad across 59 employers.") == []
+
+def test_hard_to_fill_needs_two_supported_signals():
+    emp_broad = {"distinct": 58, "top5_share": 16.9}
+    st = _stats(n=65)
+    st["retries_used"] = 0
+    sig = outlook_signals(st, emp_broad)                       # seniority known for 26 of 65: signal withheld
+    assert hard_to_fill_support(st, emp_broad, sig, 30, 2) == []
+    st2 = _stats(n=12)
+    st2["retries_used"] = 2
+    st2["seniority"] = {"unspecified": 12}                      # no seniority information at all
+    emp_tight = {"distinct": 5, "top5_share": 80.0}
+    support = hard_to_fill_support(st2, emp_tight, outlook_signals(st2, emp_tight), 30, 2)
+    assert len(support) == 2                                   # concentrated + thin after broadening
+
+
+def test_guard_downgrades_unsupported_hard_to_fill_and_keeps_supported():
+    emp = {"distinct": 58, "top5_share": 16.9}
+    label, reason, note = guard_outlook("Hard to fill", "senior-heavy", [], emp)
+    assert label == "Competitive" and "58" in reason and note
+    label, reason, note = guard_outlook("Hard to fill", "scarce", ["a", "b"], emp)
+    assert (label, reason, note) == ("Hard to fill", "scarce", None)
+    assert guard_outlook("Competitive", "r", [], emp)[0] == "Competitive"
+
+
+def test_llm_saying_hard_to_fill_is_overruled_when_data_does_not_support_it(monkeypatch):
+    setup(monkeypatch)
+    monkeypatch.setattr(tools, "_get", _many(120))             # 120 different employers: broad demand
+
+    class Pessimist(FakeLLM):
+        def with_structured_output(self, schema):
+            if schema is BriefDraft:
+                class X:
+                    def invoke(_, m):
+                        return BriefDraft(summary="Broad activity.", recommended_job_title="Software Engineer",
+                                          top_skills=["python"], hiring_outlook="Hard to fill", outlook_reason="Seems scarce.")
+                return X()
+            return super().with_structured_output(schema)
+    monkeypatch.setattr(llm_utils, "get_llm", lambda *a, **k: Pessimist())
+    g, cfg = build_graph(), {"configurable": {"thread_id": str(uuid.uuid4())}}
+    b = g.invoke({"request": {"role": "Software Engineer", "location": "Texas"}}, cfg)["brief"]
+    assert b["hiring_outlook"] == "Competitive"
+    assert any("Outlook adjusted" in n for n in b["run_notes"])

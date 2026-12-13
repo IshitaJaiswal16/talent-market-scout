@@ -142,3 +142,25 @@ def fallback_draft(insights: list[Insight], role: str, titles: list[str], skills
 def leaked_field_names(text: str) -> list[str]:
     """Raw snake_case field names (e.g. 'top_5_employers_share_pct') must never reach client-facing text."""
     return sorted(set(re.findall(r"\b[a-z]+(?:_[a-z0-9]+)+\b", text or "")))
+
+def hard_to_fill_support(stats: dict, emp: dict, signals: dict, min_relevant: int, max_retries: int) -> list[str]:
+    """Scarcity signals that the DATA supports (computed in code). 'Hard to fill' needs at least two."""
+    out = []
+    pct = signals.get("senior_or_lead_pct_of_known_seniority")
+    if pct is not None and pct >= 60:
+        out.append(f"senior-heavy mix ({pct}% of postings with known seniority)")
+    if emp["top5_share"] >= 50:
+        out.append(f"demand concentrated in few employers (top 5 hold {emp['top5_share']}% of postings)")
+    if stats["n_relevant"] < min_relevant and stats.get("retries_used", 0) >= max_retries:
+        out.append(f"only {stats['n_relevant']} relevant postings even after broadening the search")
+    return out
+
+
+def guard_outlook(label: str, reason: str, support: list[str], emp: dict):
+    """The LLM proposes, code disposes: 'Hard to fill' without two supported signals becomes 'Competitive'."""
+    if label == "Hard to fill" and len(support) < 2:
+        new_reason = (f"Demand is spread across {emp['distinct']} distinct employers (the top 5 hold "
+                      f"{emp['top5_share']}% of postings) and the data shows fewer than two independent signs of scarcity.")
+        return "Competitive", new_reason, (f"Outlook adjusted from 'Hard to fill' to 'Competitive': only {len(support)} "
+                                           f"of the 2 required scarcity signals were supported by the data.")
+    return label, reason, None

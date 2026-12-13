@@ -52,8 +52,9 @@ You receive FACTS as JSON. Rules:
   Favourable: talent likely plentiful relative to demand: common, widely held skills, entry or mid levels common,
     modest or steady volume, nothing signals premium pay.
   Competitive: many employers chasing the same profile: steady or high volume, fresh postings; pay and ad quality matter.
-  Hard to fill: needs at least TWO supporting signals from: scarce or specialised skills, a senior-heavy mix,
-    few employers dominating a narrow profile, premium pay. A single signal is not enough.
+  Hard to fill: ONLY if supported_scarcity_signals lists at least two items; otherwise choose Favourable or Competitive.
+- Thin pay disclosure is NOT a sign of scarcity. Do not call the seniority mix senior-heavy, or rely on it, unless
+  supported_scarcity_signals says so.
 - A signal that is null is unreliable or unavailable: ignore it completely.
 - Write plain English for a client: never mention field names or underscores.
 - Many distinct employers with a low top_5_employers_share_pct means broad demand across employers (leans Competitive).

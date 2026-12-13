@@ -8,8 +8,8 @@ from math import ceil
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Send, interrupt
 
-from src.brief import (build_insights, employer_info, fallback_draft, leaked_field_names, outlook_signals,
-                       salary_band, skill_label, ungrounded_numbers)
+from src.brief import (build_insights, employer_info, fallback_draft, guard_outlook, hard_to_fill_support,
+                       leaked_field_names, outlook_signals, salary_band, skill_label, ungrounded_numbers)
 from src.config import get_llm
 from src.llm_utils import structured_invoke
 from src.prompts import BRIEF_SYSTEM, CLARITY_SYSTEM, EXTRACT_SYSTEM, FETCH_SYSTEM, PLAN_SYSTEM
@@ -270,7 +270,7 @@ def compute_stats_node(state):
     sal = stats["salary"]
     notes = [f"Stats on {len(rel)} relevant postings ({len(analysed)} analysed for skills). Pay disclosed in "
              f"{sal['n_disclosed']} ({sal['pct_disclosed']}%); {sal['n_predicted_excluded']} Adzuna-predicted salaries "
-             f"excluded; {recovered} salaries recovered from posting text."]
+             f"excluded; {recovered} salary figure(s) recovered from posting text"]
     asked = (state.get("request", {}).get("currency") or "").upper()
     if len(asked) == 3 and asked != currency:
         notes.append(f"Requested currency {asked}, but figures are in {currency}: no FX conversion is performed.")
@@ -287,13 +287,15 @@ def write_brief(state):
     emp = employer_info(rel)
     insights = build_insights(stats, location, plan.get("max_days_old", 30), emp)
     band, signals = salary_band(stats), outlook_signals(stats, emp)
+    support = hard_to_fill_support(stats, emp, signals, MIN_RELEVANT, MAX_RETRIES)
     titles = plan.get("titles", [])
     labels = {r["skill"]: skill_label(r) for r in stats["skills"]}
     facts = {"role": role, "location": location, "search_titles": titles, "currency": stats["currency"],
              "insights": [i.text for i in insights], "recommended_salary_band": band,
-             "skills_available": list(labels.values()), "signals": signals}
+             "skills_available": list(labels.values()), "signals": signals,
+             "supported_scarcity_signals": support}
     allowed = " ".join(facts["insights"]) + " " + band + " " + " ".join(str(v) for v in signals.values()) \
-        + f" {plan.get('max_days_old', 30)} " + " ".join(titles)
+        + f" {plan.get('max_days_old', 30)} " + " ".join(titles)+ " " + " ".join(support)
     notes, draft, feedback, problems = [], None, "", []
     for _ in range(2):
         try:
@@ -322,6 +324,10 @@ def write_brief(state):
         skills = [s["skill"] for s in stats["skills"][:5]]
     title = draft.recommended_job_title.strip()[:80] or (titles[0] if titles else role)
 
+    outlook, reason, note = guard_outlook(draft.hiring_outlook, draft.outlook_reason.strip(), support, emp)
+    if note:
+        notes.append(note)
+
     qa = [f"Asked: {c['question']} | Answered: {c['answer']}" for c in state.get("clarifications", [])] \
         or ["No clarifying questions were needed."]
     run_notes = qa + [
@@ -335,7 +341,7 @@ def write_brief(state):
         role=role, location=location, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         summary=draft.summary.strip(), insights=insights,
         recommendations=Recommendations(job_title=title, salary_band=band, top_skills=[labels[x] for x in skills]),
-        hiring_outlook=draft.hiring_outlook, outlook_reason=draft.outlook_reason.strip(), run_notes=run_notes,
+        hiring_outlook=outlook, outlook_reason=reason, run_notes=run_notes,
         evidence={"stats": stats, "sample_postings": [
             {"title": p["title"], "company": p["company"], "url": p.get("url")} for p in rel[:5]]})
     return {"brief": brief.model_dump()}

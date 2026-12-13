@@ -1,0 +1,256 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "generated_at": "2026-12-13T03:40:15+00:00",
+  "summary": "We found 66 relevant postings for Data Analyst in Bangalore within the last 30 days, indicating a steady flow of opportunities. Evidence is thin or partial regarding pay and work modes since only 10.6% of postings disclose pay and very few state a work mode.",
+  "insights": [
+    {
+      "text": "66 relevant postings found in Bangalore within the last 30 days; 34.8% were posted in the last 7 days (median age 9 days).",
+      "confidence": "High",
+      "n_postings": 66,
+      "category": "demand"
+    },
+    {
+      "text": "Postings name 57 distinct employers; the top 5 account for 18.2% of postings. Largest: Eurofins GSC IT DC (3), TE Connectivity (3), Smiths Detection (2).",
+      "confidence": "High",
+      "n_postings": 66,
+      "category": "employers"
+    },
+    {
+      "text": "10.6% of postings (7) disclose pay. Median annual pay is INR 14.5 lakh; the middle 50% earn INR 11.0 lakh to INR 15.5 lakh.",
+      "confidence": "Low",
+      "n_postings": 7,
+      "category": "compensation"
+    },
+    {
+      "text": "SQL is the most requested skill, named in 5 of 66 analysed postings (7.6%); next: Power BI (2), Python (2), DAX (1).",
+      "confidence": "Low",
+      "n_postings": 5,
+      "category": "skills"
+    },
+    {
+      "text": "Seniority could be inferred for 29 of 66 postings: senior 22, mid 4, lead 3. Under half of postings state seniority, so treat this as indicative only.",
+      "confidence": "Medium",
+      "n_postings": 29,
+      "category": "seniority"
+    },
+    {
+      "text": "3 of 66 analysed postings state a work mode (onsite 2, hybrid 1); the rest do not say.",
+      "confidence": "High",
+      "n_postings": 66,
+      "category": "remote"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": "INR 11.0 lakh to INR 15.5 lakh per year (median INR 14.5 lakh), based on 7 postings that disclose pay; directional only",
+    "top_skills": [
+      "SQL",
+      "Power BI",
+      "Python",
+      "DAX"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "Demand is spread across 57 distinct employers with a top 5 share of 18.2% and fresh postings making up 34.8% of the total.",
+  "run_notes": [
+    "No clarifying questions were needed.",
+    "Postings: 127 unique fetched, 66 relevant, 66 analysed for skills.",
+    "Skill counts come from the description text Adzuna returns, which may be truncated: treat them as lower bounds.",
+    "Hiring outlook is a proxy from posting patterns; no supply-side (candidate) data was available.",
+    "Request received: {'role': 'Data Analyst', 'location': 'Bangalore'}",
+    "Assumption: Used default max_days_old of 30",
+    "Assumption: Used default target_postings of 100",
+    "Assumption: Interpreted country as India (in) based on Bangalore location",
+    "Search plan: ['Data Analyst', 'Business Data Analyst', 'Junior Data Analyst'] in Bangalore (in)",
+    "User approved the search plan as proposed.",
+    "Fetched 150 raw postings, 127 unique after dedupe.",
+    "Relevance filter kept 66 of 127 postings (61 off-role dropped).",
+    "Analysing 66 relevant postings in 2 batch(es) of up to 50.",
+    "Stats on 66 relevant postings (66 analysed for skills). Pay disclosed in 7 (10.6%); 0 Adzuna-predicted salaries excluded; 1 salary figure(s) recovered from posting text"
+  ],
+  "evidence": {
+    "stats": {
+      "n_postings": 66,
+      "recency": {
+        "n": 66,
+        "median_age_days": 9.0,
+        "pct_last_7_days": 34.8
+      },
+      "top_employers": [
+        {
+          "employer": "Eurofins GSC IT DC",
+          "postings": 3,
+          "share": 0.045
+        },
+        {
+          "employer": "TE Connectivity",
+          "postings": 3,
+          "share": 0.045
+        },
+        {
+          "employer": "Smiths Detection",
+          "postings": 2,
+          "share": 0.03
+        },
+        {
+          "employer": "Euromonitor",
+          "postings": 2,
+          "share": 0.03
+        },
+        {
+          "employer": "HyrHub",
+          "postings": 2,
+          "share": 0.03
+        }
+      ],
+      "salary": {
+        "n_postings": 66,
+        "n_disclosed": 7,
+        "pct_disclosed": 10.6,
+        "n_predicted_excluded": 0,
+        "n_converted_hourly": 0,
+        "median": 1450000,
+        "p25": 1100000,
+        "p75": 1550000
+      },
+      "skills": [
+        {
+          "skill": "sql",
+          "display": "SQL",
+          "postings": 5,
+          "share": 0.076
+        },
+        {
+          "skill": "power bi",
+          "display": "Power BI",
+          "postings": 2,
+          "share": 0.03
+        },
+        {
+          "skill": "python",
+          "display": "Python",
+          "postings": 2,
+          "share": 0.03
+        },
+        {
+          "skill": "dax",
+          "display": "DAX",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "power query",
+          "display": "Power Query",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "api",
+          "display": "API",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "upi",
+          "display": "UPI",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "sap",
+          "display": "SAP",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "databricks",
+          "display": "Databricks",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "tableau",
+          "display": "Tableau",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "azure",
+          "display": "Azure",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "etl",
+          "display": "ETL",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "salesforce",
+          "display": "Salesforce",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "workday",
+          "display": "Workday",
+          "postings": 1,
+          "share": 0.015
+        },
+        {
+          "skill": "pyspark",
+          "display": "PySpark",
+          "postings": 1,
+          "share": 0.015
+        }
+      ],
+      "currency": "INR",
+      "salary_period": "annual",
+      "n_fetched_unique": 127,
+      "n_relevant": 66,
+      "n_analysed": 66,
+      "n_salary_recovered_from_text": 1,
+      "retries_used": 0,
+      "remote": {
+        "unspecified": 63,
+        "onsite": 2,
+        "hybrid": 1
+      },
+      "seniority": {
+        "unspecified": 37,
+        "mid": 4,
+        "senior": 22,
+        "lead": 3
+      }
+    },
+    "sample_postings": [
+      {
+        "title": "Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=d86f22bd"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Eurofins GSC IT DC",
+        "url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=d86f22bd"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "India\u2019s first online school",
+        "url": "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=d86f22bd"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "ascendion",
+        "url": "https://www.adzuna.in/details/5987239980?utm_medium=api&utm_source=d86f22bd"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Gururo",
+        "url": "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=d86f22bd"
+      }
+    ]
+  }
+}

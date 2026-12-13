@@ -1,0 +1,259 @@
+{
+  "role": "Engineer",
+  "location": "Houston",
+  "generated_at": "2026-12-13T03:51:03+00:00",
+  "summary": "We found 107 relevant postings in Houston for this role over the last 30 days, reflecting moderate activity with 56 distinct employers. Evidence is based on 107 analysed postings with partial pay disclosures and seniority details available for 78 postings.",
+  "insights": [
+    {
+      "text": "107 relevant postings found in Houston within the last 30 days; 42.1% were posted in the last 7 days (median age 10 days).",
+      "confidence": "High",
+      "n_postings": 107,
+      "category": "demand"
+    },
+    {
+      "text": "Postings name 56 distinct employers; the top 5 account for 33.6% of postings. Largest: Elastic (12), JPMorgan Chase (8), JPMorganChase (6).",
+      "confidence": "High",
+      "n_postings": 107,
+      "category": "employers"
+    },
+    {
+      "text": "16.8% of postings (18) disclose pay. Median annual pay is USD 132,500; the middle 50% earn USD 95,069 to USD 149,294. 89 estimated (non-employer) salaries were excluded.",
+      "confidence": "Medium",
+      "n_postings": 18,
+      "category": "compensation"
+    },
+    {
+      "text": "Python is the most requested skill, named in 8 of 107 analysed postings (7.5%); next: C++ (7), Java (7), AI (7).",
+      "confidence": "Low",
+      "n_postings": 8,
+      "category": "skills"
+    },
+    {
+      "text": "Seniority could be inferred for 78 of 107 postings: senior 37, lead 29, mid 6, junior 5, intern 1.",
+      "confidence": "Medium",
+      "n_postings": 78,
+      "category": "seniority"
+    },
+    {
+      "text": "13 of 107 analysed postings state a work mode (onsite 9, hybrid 1, remote 3); the rest do not say.",
+      "confidence": "High",
+      "n_postings": 107,
+      "category": "remote"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": "USD 95,069 to USD 149,294 per year (median USD 132,500), based on 18 postings that disclose pay",
+    "top_skills": [
+      "Python",
+      "C++",
+      "Java",
+      "AI"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "With 107 relevant postings and 56 distinct employers, demand is steady and competitive.",
+  "run_notes": [
+    "Asked: What specific engineering discipline or role are you looking for, such as software, mechanical, or civil? | Answered: Software engineering",
+    "Asked: Which city or region in Texas would you like to search in? | Answered: Houston",
+    "Postings: 133 unique fetched, 107 relevant, 107 analysed for skills.",
+    "Skill counts come from the description text Adzuna returns, which may be truncated: treat them as lower bounds.",
+    "Hiring outlook is a proxy from posting patterns; no supply-side (candidate) data was available.",
+    "Request received: {'role': 'Engineer', 'location': 'Texas'}",
+    "Assumption: Interpreted role as Software Engineer based on clarification",
+    "Assumption: Interpreted location as Houston, Texas based on clarification",
+    "Assumption: Defaulted country to United States (us)",
+    "Search plan: ['Software Engineer', 'Software Developer', 'SWE'] in Houston (us)",
+    "Fetched 150 raw postings, 133 unique after dedupe.",
+    "Relevance filter kept 107 of 133 postings (26 off-role dropped).",
+    "Analysing 107 relevant postings in 3 batch(es) of up to 50.",
+    "Stats on 107 relevant postings (107 analysed for skills). Pay disclosed in 18 (16.8%); 89 Adzuna-predicted salaries excluded; 2 salary figure(s) recovered from posting text"
+  ],
+  "evidence": {
+    "stats": {
+      "n_postings": 107,
+      "recency": {
+        "n": 107,
+        "median_age_days": 10.0,
+        "pct_last_7_days": 42.1
+      },
+      "top_employers": [
+        {
+          "employer": "Elastic",
+          "postings": 12,
+          "share": 0.112
+        },
+        {
+          "employer": "JPMorgan Chase",
+          "postings": 8,
+          "share": 0.075
+        },
+        {
+          "employer": "JPMorganChase",
+          "postings": 6,
+          "share": 0.056
+        },
+        {
+          "employer": "Actalent",
+          "postings": 5,
+          "share": 0.047
+        },
+        {
+          "employer": "JPMorgan Chase Bank, N.A.",
+          "postings": 5,
+          "share": 0.047
+        }
+      ],
+      "salary": {
+        "n_postings": 107,
+        "n_disclosed": 18,
+        "pct_disclosed": 16.8,
+        "n_predicted_excluded": 89,
+        "n_converted_hourly": 0,
+        "median": 132500,
+        "p25": 95069,
+        "p75": 149294
+      },
+      "skills": [
+        {
+          "skill": "python",
+          "display": "Python",
+          "postings": 8,
+          "share": 0.075
+        },
+        {
+          "skill": "c++",
+          "display": "C++",
+          "postings": 7,
+          "share": 0.065
+        },
+        {
+          "skill": "java",
+          "display": "Java",
+          "postings": 7,
+          "share": 0.065
+        },
+        {
+          "skill": "ai",
+          "display": "AI",
+          "postings": 7,
+          "share": 0.065
+        },
+        {
+          "skill": ".net",
+          "display": ".NET",
+          "postings": 5,
+          "share": 0.047
+        },
+        {
+          "skill": "apis",
+          "display": "APIs",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "c",
+          "display": "C",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "sql",
+          "display": "SQL",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "databricks",
+          "display": "Databricks",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "react",
+          "display": "React",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "c#",
+          "display": "C#",
+          "postings": 3,
+          "share": 0.028
+        },
+        {
+          "skill": "elasticsearch",
+          "display": "Elasticsearch",
+          "postings": 2,
+          "share": 0.019
+        },
+        {
+          "skill": "lucene",
+          "display": "Lucene",
+          "postings": 2,
+          "share": 0.019
+        },
+        {
+          "skill": "aws",
+          "display": "AWS",
+          "postings": 2,
+          "share": 0.019
+        },
+        {
+          "skill": "machine learning",
+          "display": "ML",
+          "postings": 2,
+          "share": 0.019
+        }
+      ],
+      "currency": "USD",
+      "salary_period": "annual",
+      "n_fetched_unique": 133,
+      "n_relevant": 107,
+      "n_analysed": 107,
+      "n_salary_recovered_from_text": 2,
+      "retries_used": 0,
+      "remote": {
+        "unspecified": 94,
+        "onsite": 9,
+        "hybrid": 1,
+        "remote": 3
+      },
+      "seniority": {
+        "senior": 37,
+        "unspecified": 29,
+        "lead": 29,
+        "mid": 6,
+        "junior": 5,
+        "intern": 1
+      }
+    },
+    "sample_postings": [
+      {
+        "title": "Architect Software Engineer",
+        "company": "Housecall Pro",
+        "url": "https://www.adzuna.com/land/ad/5994771972?se=9ii6Yaj28RGj6o5JssM-ew&utm_medium=api&utm_source=d86f22bd&v=AF1B92C0B86A8918952F365EC136BD8EBE848533"
+      },
+      {
+        "title": "Staff Software Engineer",
+        "company": "dbt Labs",
+        "url": "https://www.adzuna.com/land/ad/5996233695?se=9ii6Yaj28RGj6o5JssM-ew&utm_medium=api&utm_source=d86f22bd&v=12832A1BE2E0A10983669854E037E8375D21D6E0"
+      },
+      {
+        "title": "Flight Software Engineer",
+        "company": "Actalent",
+        "url": "https://www.adzuna.com/land/ad/5996789173?se=9ii6Yaj28RGj6o5JssM-ew&utm_medium=api&utm_source=d86f22bd&v=2168D3A594D76FCD532F13B6F7DDB2ED6DEE86BE"
+      },
+      {
+        "title": "Senior Staff Software Engineer",
+        "company": "Housecall Pro",
+        "url": "https://www.adzuna.com/land/ad/5994772110?se=9ii6Yaj28RGj6o5JssM-ew&utm_medium=api&utm_source=d86f22bd&v=97887085BEC112416DB0D24549E99616FF4F57D8"
+      },
+      {
+        "title": "Principal Software Engineer",
+        "company": "Strategic Staffing Solutions",
+        "url": "https://www.adzuna.com/land/ad/5973258212?se=9ii6Yaj28RGj6o5JssM-ew&utm_medium=api&utm_source=d86f22bd&v=DBD7C8D24BB15C5B287B332F6911D2DB009B2900"
+      }
+    ]
+  }
+}
